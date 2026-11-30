@@ -194,6 +194,16 @@
         -webkit-tap-highlight-color:transparent;transition:width .2s,background-color .2s}
   .count.is-dots i.on{width:18px;background-color:var(--brown)}
 
+  /* 滑動提示（同 CC／jerry）：sticky 黏在頂部分享列下方，只在 .rail-sec 範圍內；
+     到最後一張時 JS 加 .is-end 改字並停掉箭頭動畫 */
+  .rail-hint{position:sticky;top:46px;z-index:20;margin:0;padding:5px 20px;text-align:center;
+        font-size:14px;font-weight:700;line-height:1.5;color:var(--navy);letter-spacing:.06em;background:var(--paper)}
+  .rail-hint .arr{display:inline-block;color:var(--navy)}
+  .rail-hint .arr[hidden]{display:none}
+  .rail-hint:not(.is-end) .arr.r{animation:nudge 1.6s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+  @media (prefers-reduced-motion:reduce){ .rail-hint .arr.r{animation:none !important} }
+
   /* 圖片淡入：只有 JS 加上 html.has-js 後才會隱藏，JS 沒跑圖片永遠可見 */
   html.has-js img{transition:opacity .25s}
   html.has-js img:not(.loaded){opacity:0}
@@ -435,6 +445,8 @@
 
   <!-- ═══════════ 2 ═══════════ -->
   <div class="sec-title">ABOUT｜<em>認識友泰京</em></div>
+  <div class="rail-sec">
+  <p class="rail-hint" id="railHint"><span class="arr l" aria-hidden="true">←</span> <span class="rh-txt">左右滑動看更多</span> <span class="arr r" aria-hidden="true">→</span></p>
   <div class="rail" id="rail">
 
     <article class="card">
@@ -566,6 +578,7 @@
     </article>
 
   </div>
+  </div><!-- /.rail-sec -->
   <div class="count" id="count"><b>1</b> / 6　左右滑動看更多</div>
 
   <!-- ═══════════ 作品牆 ═══════════ -->
@@ -1808,6 +1821,16 @@ function bindRail(){
     /* 最接近中央的卡片加深陰影（只動 box-shadow，不動 transform） */
     [...rail.children].forEach((c, i) => c.classList.toggle('is-center', i === best));
     updateArrows();
+    /* 滑動提示：到最後一張改成「已經到底」，不再邀請往右滑 */
+    const hint = document.getElementById('railHint');
+    if(hint){
+      const end = best >= n - 1;
+      hint.classList.toggle('is-end', end);
+      const ht = hint.querySelector('.rh-txt');
+      if(ht) ht.textContent = end ? '已經到底了' : '左右滑動看更多';
+      const hr = hint.querySelector('.arr.r');
+      if(hr) hr.hidden = end;
+    }
   };
   /* 左右箭頭：rail 本身會捲動，箭頭要放在外層 .rail-wrap 才不會跟著捲走。
      重複呼叫時先清掉舊箭頭再建，不會重複 */
