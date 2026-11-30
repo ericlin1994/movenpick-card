@@ -219,6 +219,25 @@
         padding:16px;background:rgba(10,15,25,.92);cursor:zoom-out;-webkit-tap-highlight-color:transparent}
   #lightbox[hidden]{display:none}
   #lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+  /* 放大檢視的左右切換（作品牆／工藝圖共用同一組控制項） */
+  /* ⚠️ 不要用 backdrop-filter：它會取樣「底下那張圖」來模糊，切換照片時行動版瀏覽器
+     常常不重繪，按鈕上就會殘留上一張照片的顏色。改用純半透明底，效果一樣、不會殘影。 */
+  #lightbox .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;padding:0;border:0;
+        border-radius:50%;background:rgba(20,26,38,.46);color:#fff;font-size:26px;line-height:1;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;
+        box-shadow:0 2px 10px rgba(0,0,0,.28)}
+  #lightbox .lb-nav:hover{background:rgba(20,26,38,.68)}
+  #lightbox .lb-nav[hidden]{display:none}
+  #lightbox .lb-prev{left:10px}
+  #lightbox .lb-next{right:10px}
+  #lightbox .lb-close{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:0;border:0;border-radius:50%;
+        background:rgba(20,26,38,.46);color:#fff;font-size:17px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.28);
+        display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+  #lightbox .lb-close:hover{background:rgba(20,26,38,.68)}
+  #lightbox .lb-count{position:absolute;top:22px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;
+        letter-spacing:.1em;font-variant-numeric:tabular-nums;opacity:.8;pointer-events:none}
+  #lightbox .lb-count[hidden]{display:none}
+  @media (max-width:420px){#lightbox .lb-nav{width:42px;height:42px;font-size:22px}}
 
   /* 門市資訊 */
   .info{margin:6px 20px 0;background:#fff;border-radius:var(--radius);padding:16px;
@@ -602,7 +621,13 @@
 </div>
 
 <!-- 圖片放大（在 CONTENT 區塊外，rebuild_page.py 不會覆蓋） -->
-<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="圖片放大"><img id="lightboxImg" class="loaded" alt=""></div>
+<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="圖片放大">
+  <img id="lightboxImg" class="loaded" alt="">
+  <span class="lb-count" id="lbCount" hidden></span>
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="上一張">&#8249;</button>
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="下一張">&#8250;</button>
+  <button class="lb-close" id="lbClose" type="button" aria-label="關閉">&#10005;</button>
+</div>
 
 <!-- LINE LIFF SDK（在 LINE 內開啟時提供 shareTargetPicker） -->
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -1841,34 +1866,88 @@ bindRail();
 /* 視覺增強（獨立 script：上面的主程式出錯也不會牽連圖片顯示）。
    全部用 document 層級委派，中繼頁事後塞進來的內容也有效。 */
 
-/* 作品牆／工藝圖：點圖放大，點任何地方或按 Esc 關閉 */
+/* 作品牆／工藝圖：點圖放大，可左右切換（箭頭／鍵盤←→／手機左右滑）。
+   作品牆的所有圖算一組、工藝圖算一組，切換只在同一組內循環。
+   關閉：點背景、點 ✕、按 Esc。點圖片本身不關（避免誤觸）。 */
 (function(){
   try{
-    const box = document.getElementById('lightbox'), big = document.getElementById('lightboxImg');
+    const box = document.getElementById('lightbox');
+    const big = document.getElementById('lightboxImg');
     if(!box || !big) return;
-    let prevOverflow = null;
+    const btnPrev = document.getElementById('lbPrev'), btnNext = document.getElementById('lbNext');
+    const countEl = document.getElementById('lbCount'), btnClose = document.getElementById('lbClose');
+    /* 相簿＝「最靠近的那個容器裡的所有圖」。作品牆（.wall）與工藝圖（.craft）各一組 → 切換不會跨組。 */
+    const albumOf = el => {
+      const c = el.closest('.wall, .craft');
+      return c ? Array.prototype.slice.call(c.querySelectorAll('img')) : null;
+    };
+    let list = [], idx = 0, prevOverflow = null;
+
+    const show = i => {
+      if(!list.length) return;
+      idx = (i % list.length + list.length) % list.length;   /* 頭尾相接，一直按都有圖 */
+      const im = list[idx];
+      big.src = im.currentSrc || im.src;
+      big.alt = im.alt || '';
+      if(countEl){
+        countEl.textContent = (idx + 1) + ' / ' + list.length;
+        countEl.hidden = list.length < 2;
+      }
+    };
+    const step = d => show(idx + d);
+
     const close = () => {
       if(box.hidden) return;
       box.hidden = true;
       big.removeAttribute('src');
       document.body.style.overflow = prevOverflow || '';
-      prevOverflow = null;
+      prevOverflow = null; list = [];
     };
+
     document.addEventListener('click', e => {
       const t = e.target;
-      if(!t || !t.closest) return;
+      if(!t || !t.closest || !box.hidden) return;
       const img = t.closest('.wall img, .craft img');   /* 已被換成 .ph 的就不會命中 */
-      if(!img || !box.hidden) return;
-      const src = img.currentSrc || img.src;
-      if(!src) return;
-      big.src = src;
-      big.alt = img.alt || '';
+      if(!img || !(img.currentSrc || img.src)) return;
+      list = albumOf(img) || [];
+      if(!list.length) return;
+      if(btnPrev) btnPrev.hidden = btnNext.hidden = list.length < 2;
       prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       box.hidden = false;
+      show(list.indexOf(img));
     });
-    box.addEventListener('click', close);
-    document.addEventListener('keydown', e => { if(e.key === 'Escape' || e.key === 'Esc') close(); });
+
+    box.addEventListener('click', e => {
+      const t = e.target;
+      if(t === big) return;                             /* 點圖片本身不關 */
+      if(t.closest && t.closest('.lb-nav')) return;      /* 箭頭自己的 click 處理 */
+      if(t.closest && t.closest('.lb-close')) return;
+      close();                                          /* 點背景關閉 */
+    });
+    if(btnClose) btnClose.addEventListener('click', close);
+    if(btnPrev) btnPrev.addEventListener('click', () => step(-1));
+    if(btnNext) btnNext.addEventListener('click', () => step(1));
+    document.addEventListener('keydown', e => {
+      if(box.hidden) return;
+      if(e.key === 'Escape' || e.key === 'Esc') close();
+      else if(e.key === 'ArrowLeft') step(-1);
+      else if(e.key === 'ArrowRight') step(1);
+    });
+
+    /* 手機左右滑動切換 */
+    let tx = 0, ty = 0, swiping = false;
+    box.addEventListener('touchstart', e => {
+      if(e.touches.length !== 1) return;
+      tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiping = true;
+    }, {passive:true});
+    box.addEventListener('touchend', e => {
+      if(!swiping) return;
+      swiping = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - tx, dy = t.clientY - ty;
+      if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    }, {passive:true});
   }catch(e){}
 })();
 
