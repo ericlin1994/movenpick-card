@@ -584,9 +584,9 @@
           f.addEventListener('submit', function(e){
             e.preventDefault();
             if(busy) return;
-            var name = f.name.value.trim(), phone = f.phone.value.trim(), note = f.note.value.trim();
-            if(!name){ msg.textContent = '請填稱呼'; f.name.focus(); return; }
-            if(phone.replace(/\D/g, '').length < 8){ msg.textContent = '請填正確的手機號碼'; f.phone.focus(); return; }
+            var name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim(), note = f.elements.note.value.trim();
+            if(!name){ msg.textContent = '請填稱呼'; f.elements.name.focus(); return; }
+            if(phone.replace(/\D/g, '').length < 8){ msg.textContent = '請填正確的手機號碼'; f.elements.phone.focus(); return; }
             msg.textContent = ''; busy = true; btn.disabled = true; btn.textContent = '送出中…';
             /* 裝置碼與來源標記：與瀏覽數記錄同一把 localStorage 'cardDid'、同一套 ?ref= 規則（只讀取，不另建） */
             var did = ''; try{ did = localStorage.getItem('cardDid') || ''; }catch(x){}
@@ -606,7 +606,7 @@
                 } else fail();
               }).catch(fail);
           });
-        }catch(e){}
+        }catch(e){ try{ document.getElementById('leadMsg').textContent = '送出失敗，請稍後再試'; }catch(x){} }
       })();
       </script>
     </article>
