@@ -551,6 +551,66 @@
       </div>
     </article>
 
+    <!-- ═══════════ L3 留資料表單 ═══════════ -->
+    <article class="card" id="leadCard">
+      <style>
+        #leadCard form{display:block}
+        #leadCard label{display:block;margin:0 0 12px;font-size:13px;font-weight:800;color:var(--navy);letter-spacing:.06em}
+        #leadCard label small{font-weight:500;color:var(--muted);letter-spacing:0}
+        #leadCard input{display:block;width:100%;margin-top:6px;padding:12px 14px;font:inherit;font-size:16px;font-weight:500;
+          color:var(--ink);background:#F7F4EE;border:1px solid rgba(22,35,61,.18);border-radius:12px;-webkit-appearance:none;appearance:none}
+        #leadCard input:focus-visible{outline:2px solid var(--gold);outline-offset:2px;background:#fff}
+        #leadCard button.btn{width:100%;border:0;font:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-top:4px}
+        #leadCard button.btn:disabled{opacity:.6;cursor:default}
+        #leadCard .lead-msg{margin:10px 0 0;font-size:13.5px;color:var(--red);text-align:center;min-height:1.2em}
+        #leadCard .lead-fine{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}
+      </style>
+      <h3>想進一步<em>了解</em>？</h3>
+      <p class="sub">留下聯絡方式，友泰京會主動與你聯絡。</p>
+      <form id="leadForm" novalidate>
+        <label>稱呼<input type="text" name="name" maxlength="20" required autocomplete="name"></label>
+        <label>手機<input type="tel" name="phone" inputmode="numeric" required autocomplete="tel"></label>
+        <label>想看什麼 <small>（選填）</small><input type="text" name="note" maxlength="100" placeholder="例如：防水工程、抓漏"></label>
+        <button type="submit" class="btn line">送出，請他回我</button>
+        <p class="lead-msg" id="leadMsg" role="alert"></p>
+        <p class="lead-fine">送出即同意將資料提供給 友泰京玻璃工程 與你聯絡。</p>
+      </form>
+      <script>
+      (function(){
+        try{
+          var f = document.getElementById('leadForm'); if(!f) return;
+          var API = "https://ecard-ops-api.pages.dev", SLUG = "tc-fez-glass", busy = false;
+          var msg = document.getElementById('leadMsg'), btn = f.querySelector('button');
+          f.addEventListener('submit', function(e){
+            e.preventDefault();
+            if(busy) return;
+            var name = f.name.value.trim(), phone = f.phone.value.trim(), note = f.note.value.trim();
+            if(!name){ msg.textContent = '請填稱呼'; f.name.focus(); return; }
+            if(phone.replace(/\D/g, '').length < 8){ msg.textContent = '請填正確的手機號碼'; f.phone.focus(); return; }
+            msg.textContent = ''; busy = true; btn.disabled = true; btn.textContent = '送出中…';
+            /* 裝置碼與來源標記：與瀏覽數記錄同一把 localStorage 'cardDid'、同一套 ?ref= 規則（只讀取，不另建） */
+            var did = ''; try{ did = localStorage.getItem('cardDid') || ''; }catch(x){}
+            var ref = ''; try{
+              var mm = /[?&]ref=([^&#]*)/.exec(location.search || '') || /[?&]utm_source=([^&#]*)/.exec(location.search || '');
+              ref = mm ? decodeURIComponent(mm[1]).slice(0, 60) : '';
+            }catch(x){}
+            function fail(){ busy = false; btn.disabled = false; btn.textContent = '送出，請他回我'; msg.textContent = '送出失敗，請稍後再試'; }
+            fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+              body: JSON.stringify({slug:SLUG, target:'lead', uid:'', ts:Date.now(), ua:navigator.userAgent,
+                                    ref:ref, err:'', name:name, phone:phone, note:note, did:did})})
+              .then(function(r){ return r.json(); })
+              .then(function(d){
+                if(d && d.ok === true){
+                  f.innerHTML = '<p style="margin:0 0 6px;font-weight:800;color:var(--navy);font-size:16px;text-align:center">已送出！友泰京會盡快與你聯絡。</p>' +
+                                '<p class="lead-fine" style="margin:0">資料只供本次聯絡使用。</p>';
+                } else fail();
+              }).catch(fail);
+          });
+        }catch(e){}
+      })();
+      </script>
+    </article>
+
     <!-- ═══════════ 7 ═══════════ -->
     <article class="card">
       <h3>讓我們聊聊<em>你的空間</em></h3>
