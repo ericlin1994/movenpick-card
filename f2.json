@@ -1,0 +1,440 @@
+{
+  "type": "flex",
+  "altText": "F2 有圖版",
+  "contents": {
+    "type": "carousel",
+    "contents": [
+      {
+        "type": "bubble",
+        "styles": {
+          "body": {
+            "backgroundColor": "#253043"
+          }
+        },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "李柏融  Benson Lee",
+              "size": "sm",
+              "weight": "bold",
+              "color": "#FFFFFF",
+              "wrap": true,
+              "margin": "none"
+            },
+            {
+              "type": "text",
+              "text": "· 李柏融 Benson Lee｜執行長\n· 讓藝術融入玻璃，讓隔熱成為空間美學",
+              "size": "xs",
+              "weight": "regular",
+              "color": "#A0AAB8",
+              "wrap": true,
+              "margin": "xs"
+            }
+          ],
+          "spacing": "none"
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "LINE 諮詢",
+                  "size": "xs",
+                  "weight": "bold",
+                  "color": "#FFFFFF",
+                  "wrap": false,
+                  "align": "center"
+                }
+              ],
+              "spacing": "md",
+              "paddingAll": "12px",
+              "backgroundColor": "#C4835A",
+              "cornerRadius": "100px",
+              "action": {
+                "type": "uri",
+                "label": "LINE 諮詢",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"
+              }
+            }
+          ],
+          "spacing": "none",
+          "paddingAll": "12px",
+          "backgroundColor": "#253043"
+        },
+        "hero": {
+          "type": "image",
+          "url": "https://benson.cardtaiwan.com/img/card1-v7.jpg",
+          "size": "full",
+          "aspectRatio": "3:4",
+          "aspectMode": "cover"
+        }
+      },
+      {
+        "type": "bubble",
+        "styles": {
+          "body": {
+            "backgroundColor": "#253043"
+          }
+        },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "我們專為誰服務",
+              "size": "sm",
+              "weight": "bold",
+              "color": "#FFFFFF",
+              "wrap": true,
+              "margin": "none"
+            },
+            {
+              "type": "text",
+              "text": "· 我們專為誰服務\n· 設計師｜建築師｜建商｜營造｜商空｜業主\n· 大圖輸出缺工藝，難達藝術質感\n· 玻璃鐵件分包，尺寸收邊難整合\n· 設計圖美，卻找不到廠家實作\n· 兼顧採光與隔熱，不知如何選材",
+              "size": "xs",
+              "weight": "regular",
+              "color": "#A0AAB8",
+              "wrap": true,
+              "margin": "xs"
+            }
+          ],
+          "spacing": "none"
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "LINE 諮詢",
+                  "size": "xs",
+                  "weight": "bold",
+                  "color": "#FFFFFF",
+                  "wrap": false,
+                  "align": "center"
+                }
+              ],
+              "spacing": "md",
+              "paddingAll": "12px",
+              "backgroundColor": "#C4835A",
+              "cornerRadius": "100px",
+              "action": {
+                "type": "uri",
+                "label": "LINE 諮詢",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"
+              }
+            }
+          ],
+          "spacing": "none",
+          "paddingAll": "12px",
+          "backgroundColor": "#253043"
+        },
+        "hero": {
+          "type": "image",
+          "url": "https://benson.cardtaiwan.com/img/card2-v1.jpg",
+          "size": "full",
+          "aspectRatio": "3:4",
+          "aspectMode": "cover"
+        }
+      },
+      {
+        "type": "bubble",
+        "styles": {
+          "body": {
+            "backgroundColor": "#253043"
+          }
+        },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "我們能為你做什麼",
+              "size": "sm",
+              "weight": "bold",
+              "color": "#FFFFFF",
+              "wrap": true,
+              "margin": "none"
+            },
+            {
+              "type": "text",
+              "text": "· 我們能為你做什麼\n· 藝術玻璃 工藝與色彩結合\n· 空間玻璃 美感實用隔間窗\n· 工程整合 鋁框鐵件一條龍\n· 高空作業 外牆檢測與防水",
+              "size": "xs",
+              "weight": "regular",
+              "color": "#A0AAB8",
+              "wrap": true,
+              "margin": "xs"
+            }
+          ],
+          "spacing": "none"
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "LINE 諮詢",
+                  "size": "xs",
+                  "weight": "bold",
+                  "color": "#FFFFFF",
+                  "wrap": false,
+                  "align": "center"
+                }
+              ],
+              "spacing": "md",
+              "paddingAll": "12px",
+              "backgroundColor": "#C4835A",
+              "cornerRadius": "100px",
+              "action": {
+                "type": "uri",
+                "label": "LINE 諮詢",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"
+              }
+            }
+          ],
+          "spacing": "none",
+          "paddingAll": "12px",
+          "backgroundColor": "#253043"
+        },
+        "hero": {
+          "type": "image",
+          "url": "https://benson.cardtaiwan.com/img/card3-v1.jpg",
+          "size": "full",
+          "aspectRatio": "3:4",
+          "aspectMode": "cover"
+        }
+      },
+      {
+        "type": "bubble",
+        "styles": {
+          "body": {
+            "backgroundColor": "#253043"
+          }
+        },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "為什麼選擇友泰京？",
+              "size": "sm",
+              "weight": "bold",
+              "color": "#FFFFFF",
+              "wrap": true,
+              "margin": "none"
+            },
+            {
+              "type": "text",
+              "text": "· 為什麼選擇友泰京？\n· 50+ 年玻璃產業服務經驗\n· 3 代工藝傳承\n· 4 大服務項目",
+              "size": "xs",
+              "weight": "regular",
+              "color": "#A0AAB8",
+              "wrap": true,
+              "margin": "xs"
+            }
+          ],
+          "spacing": "none"
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "LINE 諮詢",
+                  "size": "xs",
+                  "weight": "bold",
+                  "color": "#FFFFFF",
+                  "wrap": false,
+                  "align": "center"
+                }
+              ],
+              "spacing": "md",
+              "paddingAll": "12px",
+              "backgroundColor": "#C4835A",
+              "cornerRadius": "100px",
+              "action": {
+                "type": "uri",
+                "label": "LINE 諮詢",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"
+              }
+            }
+          ],
+          "spacing": "none",
+          "paddingAll": "12px",
+          "backgroundColor": "#253043"
+        },
+        "hero": {
+          "type": "image",
+          "url": "https://benson.cardtaiwan.com/img/card4-v2.jpg",
+          "size": "full",
+          "aspectRatio": "3:4",
+          "aspectMode": "cover"
+        }
+      },
+      {
+        "type": "bubble",
+        "styles": {
+          "body": {
+            "backgroundColor": "#253043"
+          }
+        },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "品質落在實處",
+              "size": "sm",
+              "weight": "bold",
+              "color": "#FFFFFF",
+              "wrap": true,
+              "margin": "none"
+            },
+            {
+              "type": "text",
+              "text": "· 品質落在實處\n· 雕刻導光玻璃工藝特寫",
+              "size": "xs",
+              "weight": "regular",
+              "color": "#A0AAB8",
+              "wrap": true,
+              "margin": "xs"
+            }
+          ],
+          "spacing": "none"
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "LINE 諮詢",
+                  "size": "xs",
+                  "weight": "bold",
+                  "color": "#FFFFFF",
+                  "wrap": false,
+                  "align": "center"
+                }
+              ],
+              "spacing": "md",
+              "paddingAll": "12px",
+              "backgroundColor": "#C4835A",
+              "cornerRadius": "100px",
+              "action": {
+                "type": "uri",
+                "label": "LINE 諮詢",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"
+              }
+            }
+          ],
+          "spacing": "none",
+          "paddingAll": "12px",
+          "backgroundColor": "#253043"
+        },
+        "hero": {
+          "type": "image",
+          "url": "https://benson.cardtaiwan.com/img/card5-v9.jpg",
+          "size": "full",
+          "aspectRatio": "3:4",
+          "aspectMode": "cover"
+        }
+      },
+      {
+        "type": "bubble",
+        "styles": {
+          "body": {
+            "backgroundColor": "#253043"
+          }
+        },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "讓我們聊聊你的空間",
+              "size": "sm",
+              "weight": "bold",
+              "color": "#FFFFFF",
+              "wrap": true,
+              "margin": "none"
+            },
+            {
+              "type": "text",
+              "text": "· 讓我們聊聊你的空間\n· 電話 0938-111-822\n· LINE @fez86488989\n· 新北市中和區連城路518巷8號\n· 週一～五 08:00-17:00\n· 統編 90746796",
+              "size": "xs",
+              "weight": "regular",
+              "color": "#A0AAB8",
+              "wrap": true,
+              "margin": "xs"
+            }
+          ],
+          "spacing": "none"
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "LINE 諮詢",
+                  "size": "xs",
+                  "weight": "bold",
+                  "color": "#FFFFFF",
+                  "wrap": false,
+                  "align": "center"
+                }
+              ],
+              "spacing": "md",
+              "paddingAll": "12px",
+              "backgroundColor": "#C4835A",
+              "cornerRadius": "100px",
+              "action": {
+                "type": "uri",
+                "label": "LINE 諮詢",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"
+              }
+            }
+          ],
+          "spacing": "none",
+          "paddingAll": "12px",
+          "backgroundColor": "#253043"
+        }
+      }
+    ]
+  }
+}
