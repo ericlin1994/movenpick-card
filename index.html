@@ -382,6 +382,14 @@
   html.share-wait #shareScreen .ss-logo,
   html.share-wait #shareScreen .ss-tip,
   html.share-wait #shareScreen .ss-bar{visibility:hidden}
+
+  /* ── Hero 影片背景（#heroVideo 在最底層；poster 當底圖；內容 z-index:2 在上） ── */
+  .hero{position:relative;overflow:hidden}
+  #heroVideo{position:absolute;inset:0;z-index:0;overflow:hidden;background:url(benson-hero-poster.jpg) center/cover no-repeat}
+  #heroVideo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  #heroVideo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,26,.55) 0%,rgba(8,14,26,.50) 45%,rgba(8,14,26,.72) 100%)}
+  .hero::after{z-index:1}
+  .logo,.portrait,.portrait-ph,.name,.role,.slogan,.tags,.actions{position:relative;z-index:2}
 </style>
 <script>
 /* 分享模式：在畫面繪製前就決定，避免先閃過一頁式網站再隱藏 */
@@ -419,6 +427,7 @@
 <div id="pageContent">
   <!-- ═══════════ 1　主卡 ═══════════ -->
   <header class="hero">
+    <div id="heroVideo" aria-hidden="true"></div>
     <div class="logo">TC FEZ GLASS<small>友泰京玻璃工程</small></div>
 
     <!-- TODO: 形象照存成 photo.jpg 放同一資料夾；沒有檔案時顯示佔位圈 -->
@@ -2233,5 +2242,35 @@ bindRail();
 })();
 </script>
 <!--VIEW_TRACK_END-->
+<!--HEROVIDEO_BEGIN-->
+<script>
+(function(){
+  var box=document.getElementById('heroVideo'); if(!box) return;
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c=navigator.connection;
+    if((c && c.saveData===true) || (navigator.deviceMemory && navigator.deviceMemory<=2)) return;
+  }catch(e){}
+  var v=document.createElement('video'), done=false, timer;
+  v.autoplay=true; v.muted=true; v.defaultMuted=true; v.loop=true; v.playsInline=true;
+  v.setAttribute('autoplay',''); v.setAttribute('muted',''); v.setAttribute('loop',''); v.setAttribute('playsinline','');
+  v.setAttribute('webkit-playsinline',''); v.setAttribute('aria-hidden','true'); v.tabIndex=-1;
+  v.preload='metadata'; v.poster='benson-hero-poster.jpg';
+  ['benson-hero.webm|video/webm','benson-hero.mp4|video/mp4'].forEach(function(s){
+    var p=s.split('|'), e=document.createElement('source'); e.src=p[0]; e.type=p[1]; v.appendChild(e);
+  });
+  function fail(){ if(done) return; done=true; clearTimeout(timer); if(v.parentNode) v.parentNode.removeChild(v); try{v.pause();}catch(e){} }
+  v.addEventListener('error',fail,true);
+  v.lastChild.addEventListener('error',fail);
+  v.addEventListener('canplay',function(){
+    var r; try{ r=v.play(); }catch(e){ return fail(); }
+    if(r && r.then){ r.then(function(){ if(done) return; done=true; clearTimeout(timer); document.documentElement.classList.add('hero-video-ok'); }, fail); }
+    else { done=true; clearTimeout(timer); document.documentElement.classList.add('hero-video-ok'); }
+  },{once:true});
+  timer=setTimeout(fail,4000);
+  box.appendChild(v);
+})();
+</script>
+<!--HEROVIDEO_END-->
 </body>
 </html>
