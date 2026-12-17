@@ -21,6 +21,12 @@
 <meta property="og:url" content="https://benson.cardtaiwan.com/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#253043">
+<!-- 加到主畫面（PWA）：Android 走 manifest＋beforeinstallprompt；iOS 走 apple-touch-icon（由頁面按鈕教學） -->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="友泰京名片">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪟</text></svg>">
 
 <style>
@@ -317,6 +323,33 @@
   #diag.show{display:block}
   #diag .bad{color:#FF9B8A}
   footer{text-align:center;font-size:11.5px;color:#6B7280;margin:24px 20px 0;line-height:1.9}
+  /* ═══ 加到主畫面按鈕：與「分享這張名片」同一列、同一套次要樣式，不增加列高 ═══ */
+  .topbar{display:flex;gap:8px;align-items:stretch}
+  .topbar #shareBtn{flex:1 1 auto;min-width:0}
+  .topbar #a2hsBtn{flex:0 0 auto;width:auto;white-space:nowrap;padding:7px 12px;
+          display:inline-flex;align-items:center;gap:5px}
+  .topbar #a2hsBtn[hidden]{display:none}
+  .topbar #a2hsBtn svg{width:15px;height:15px;flex:none}
+  #a2hsSheet{position:fixed;left:0;right:0;top:0;bottom:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;
+          background:rgba(20,28,43,.55)}
+  #a2hsSheet[hidden]{display:none}
+  #a2hsSheet .sheet{width:100%;max-width:520px;background:var(--paper);color:var(--ink);
+          border-radius:22px 22px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom));
+          box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+  #a2hsSheet h2{margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:.04em}
+  #a2hsSheet .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  #a2hsSheet ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  #a2hsSheet li{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid rgba(37,48,67,.14);
+          border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.5}
+  #a2hsSheet li .ic{flex:none;width:40px;height:40px;border-radius:10px;background:var(--navy);color:#fff;
+          display:flex;align-items:center;justify-content:center}
+  #a2hsSheet li .ic svg{width:22px;height:22px}
+  #a2hsSheet li b{color:var(--brown-text)}
+  #a2hsSheet .arrow{margin:12px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
+  #a2hsSheet .arrow svg{width:22px;height:22px;display:block;margin:2px auto 0;color:var(--brown-text)}
+  #a2hsSheet .close{margin-top:14px;width:100%;padding:13px;border:0;border-radius:14px;background:var(--navy);color:#fff;
+          font-size:15px;font-weight:800;font-family:inherit;letter-spacing:.06em;cursor:pointer}
+  html.share-mode #a2hsSheet,html.share-mode #a2hsBtn{display:none !important}
   /* ═══ 分享模式：整頁只留一顆大按鈕（點卡片分享鈕進來時） ═══ */
   /* 按鈕固定在畫面最下方：用 flex + sticky，不依賴 position:fixed
      （LINE 內建瀏覽器對 fixed 的處理不一致；flex 的 min-height:100dvh
@@ -419,6 +452,10 @@
   <!-- ═══════════ 分享列（置頂） ═══════════ -->
   <div class="topbar">
     <button id="shareBtn" onclick="shareCard()">📤 分享這張名片</button>
+    <button id="a2hsBtn" type="button" hidden aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+      <span id="a2hsLabel">加到主畫面</span>
+    </button>
   </div>
 
 <!-- CONTENT_START -->
@@ -771,8 +808,8 @@ let payloadFailed = false;
 
 /* 改動 flex-cards.json 後請把 BUILD 往後跳一號：
    LINE 內建瀏覽器會快取檔案，不跳號會一直送出舊版卡片 */
-const BUILD = 'b92';
-const PAGE_VER = '2026-10-23-1310'   // 每次改頁面就改這個，用來確認手機拿到的是最新版
+const BUILD = 'b93';
+const PAGE_VER = '2026-12-17-a2hs'   // 每次改頁面就改這個，用來確認手機拿到的是最新版
 
 /* ═══════ FLEX_PAYLOAD_START（由 build_flex.py 自動寫入，勿手改）═══════ */
 const INLINE_FLEX = {"type":"flex","altText":"友泰京玻璃工程｜李柏融 Benson 電子名片","contents":{"type":"carousel","contents":[{"type":"bubble","size":"mega","styles":{"body":{"backgroundColor":"#253043"},"footer":{"backgroundColor":"#F5F1E8"}},"body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"友泰京玻璃工程　藝術玻璃・空間玻璃・工程整合・外牆高空作業","size":"xxs","weight":"regular","color":"#A0AAB8","wrap":true,"margin":"none"}],"spacing":"md","paddingAll":"14px","backgroundColor":"#253043"},"footer":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"1 / 6","size":"xxs","weight":"regular","color":"#6B7280","wrap":false,"margin":"none","align":"center"},{"type":"box","layout":"vertical","contents":[{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-ig-v3.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"IG 作品","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"IG 作品","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=ig&u=https%3A%2F%2Fwww.instagram.com%2Ftc_fez_glass_team%2F"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-line-v5.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"LINE","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#CD9774","endColor":"#996646"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#D3A385","action":{"type":"uri","label":"LINE","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-web-v6.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"官方網站","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"官方網站","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=web&u=https%3A%2F%2Fwww.fezglass.com"}}],"spacing":"sm"},{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-share-w1.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"分享名片","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"分享名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?share=1&c=tc-fez-glass&src=https%3A%2F%2Fbenson.cardtaiwan.com%2Fflex-cards.json&v=2026-12-04-01"}}],"spacing":"sm"}],"spacing":"sm"}],"spacing":"sm","paddingAll":"10px"},"hero":{"type":"image","url":"https://benson.cardtaiwan.com/img/card1-v7.jpg","size":"full","aspectRatio":"3:4","aspectMode":"cover","action":{"type":"uri","label":"開啟名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"}}},{"type":"bubble","size":"mega","styles":{"body":{"backgroundColor":"#253043"},"footer":{"backgroundColor":"#F5F1E8"}},"body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"設計師・建築師・建商・營造・商空・住宅","size":"xxs","weight":"regular","color":"#A0AAB8","wrap":true,"margin":"none"}],"spacing":"md","paddingAll":"14px","backgroundColor":"#253043"},"footer":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"2 / 6","size":"xxs","weight":"regular","color":"#6B7280","wrap":false,"margin":"none","align":"center"},{"type":"box","layout":"vertical","contents":[{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-ig-v3.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"IG 作品","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"IG 作品","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=ig&u=https%3A%2F%2Fwww.instagram.com%2Ftc_fez_glass_team%2F"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-line-v5.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"LINE","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#CD9774","endColor":"#996646"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#D3A385","action":{"type":"uri","label":"LINE","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-web-v6.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"官方網站","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"官方網站","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=web&u=https%3A%2F%2Fwww.fezglass.com"}}],"spacing":"sm"},{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-share-w1.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"分享名片","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"分享名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?share=1&c=tc-fez-glass&src=https%3A%2F%2Fbenson.cardtaiwan.com%2Fflex-cards.json&v=2026-12-04-01"}}],"spacing":"sm"}],"spacing":"sm"}],"spacing":"sm","paddingAll":"10px"},"hero":{"type":"image","url":"https://benson.cardtaiwan.com/img/card2-v1.jpg","size":"full","aspectRatio":"3:4","aspectMode":"cover","action":{"type":"uri","label":"開啟名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"}}},{"type":"bubble","size":"mega","styles":{"body":{"backgroundColor":"#253043"},"footer":{"backgroundColor":"#F5F1E8"}},"body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"藝術玻璃・空間玻璃・工程整合・外牆高空作業","size":"xxs","weight":"regular","color":"#A0AAB8","wrap":true,"margin":"none"}],"spacing":"md","paddingAll":"14px","backgroundColor":"#253043"},"footer":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"3 / 6","size":"xxs","weight":"regular","color":"#6B7280","wrap":false,"margin":"none","align":"center"},{"type":"box","layout":"vertical","contents":[{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-ig-v3.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"IG 作品","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"IG 作品","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=ig&u=https%3A%2F%2Fwww.instagram.com%2Ftc_fez_glass_team%2F"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-line-v5.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"LINE","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#CD9774","endColor":"#996646"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#D3A385","action":{"type":"uri","label":"LINE","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-web-v6.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"官方網站","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"官方網站","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=web&u=https%3A%2F%2Fwww.fezglass.com"}}],"spacing":"sm"},{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-share-w1.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"分享名片","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"分享名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?share=1&c=tc-fez-glass&src=https%3A%2F%2Fbenson.cardtaiwan.com%2Fflex-cards.json&v=2026-12-04-01"}}],"spacing":"sm"}],"spacing":"sm"}],"spacing":"sm","paddingAll":"10px"},"hero":{"type":"image","url":"https://benson.cardtaiwan.com/img/card3-v1.jpg","size":"full","aspectRatio":"3:4","aspectMode":"cover","action":{"type":"uri","label":"開啟名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"}}},{"type":"bubble","size":"mega","styles":{"body":{"backgroundColor":"#253043"},"footer":{"backgroundColor":"#F5F1E8"}},"body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"50+ 年經驗・3 代工藝傳承・4 大服務項目","size":"xxs","weight":"regular","color":"#A0AAB8","wrap":true,"margin":"none"}],"spacing":"md","paddingAll":"14px","backgroundColor":"#253043"},"footer":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"4 / 6","size":"xxs","weight":"regular","color":"#6B7280","wrap":false,"margin":"none","align":"center"},{"type":"box","layout":"vertical","contents":[{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-ig-v3.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"IG 作品","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"IG 作品","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=ig&u=https%3A%2F%2Fwww.instagram.com%2Ftc_fez_glass_team%2F"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-line-v5.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"LINE","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#CD9774","endColor":"#996646"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#D3A385","action":{"type":"uri","label":"LINE","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-web-v6.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"官方網站","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"官方網站","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=web&u=https%3A%2F%2Fwww.fezglass.com"}}],"spacing":"sm"},{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-share-w1.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"分享名片","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"分享名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?share=1&c=tc-fez-glass&src=https%3A%2F%2Fbenson.cardtaiwan.com%2Fflex-cards.json&v=2026-12-04-01"}}],"spacing":"sm"}],"spacing":"sm"}],"spacing":"sm","paddingAll":"10px"},"hero":{"type":"image","url":"https://benson.cardtaiwan.com/img/card4-v2.jpg","size":"full","aspectRatio":"3:4","aspectMode":"cover","action":{"type":"uri","label":"開啟名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"}}},{"type":"bubble","size":"mega","styles":{"body":{"backgroundColor":"#253043"},"footer":{"backgroundColor":"#F5F1E8"}},"body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"藝術工藝・機能選材・精準加工・立體雕刻","size":"xxs","weight":"regular","color":"#A0AAB8","wrap":true,"margin":"none"}],"spacing":"md","paddingAll":"14px","backgroundColor":"#253043"},"footer":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"5 / 6","size":"xxs","weight":"regular","color":"#6B7280","wrap":false,"margin":"none","align":"center"},{"type":"box","layout":"vertical","contents":[{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-ig-v3.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"IG 作品","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"IG 作品","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=ig&u=https%3A%2F%2Fwww.instagram.com%2Ftc_fez_glass_team%2F"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-line-v5.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"LINE","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#CD9774","endColor":"#996646"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#D3A385","action":{"type":"uri","label":"LINE","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-web-v6.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"官方網站","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"官方網站","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=web&u=https%3A%2F%2Fwww.fezglass.com"}}],"spacing":"sm"},{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-share-w1.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"分享名片","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"分享名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?share=1&c=tc-fez-glass&src=https%3A%2F%2Fbenson.cardtaiwan.com%2Fflex-cards.json&v=2026-12-04-01"}}],"spacing":"sm"}],"spacing":"sm"}],"spacing":"sm","paddingAll":"10px"},"hero":{"type":"image","url":"https://benson.cardtaiwan.com/img/card5-v9.jpg","size":"full","aspectRatio":"3:4","aspectMode":"cover","action":{"type":"uri","label":"開啟名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"}}},{"type":"bubble","size":"mega","styles":{"body":{"backgroundColor":"#F5F1E8"},"footer":{"backgroundColor":"#FFFFFF"}},"body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"讓我們聊聊你的空間","size":"xl","weight":"bold","color":"#253043","wrap":true,"margin":"none"},{"type":"text","text":"拍下現場照片＋尺寸，LINE 傳給我免費評估","size":"xs","weight":"bold","color":"#C4835A","wrap":true,"margin":"xs"},{"type":"box","layout":"vertical","contents":[{"type":"box","layout":"horizontal","contents":[{"type":"text","text":"📞","size":"lg","weight":"regular","color":"#C4835A","wrap":false,"flex":1},{"type":"text","text":"0938-111-822","size":"md","weight":"bold","color":"#FFFFFF","wrap":true,"margin":"none","flex":7}],"spacing":"sm","margin":"none"},{"type":"separator","margin":"lg","color":"#3A465C"},{"type":"box","layout":"horizontal","contents":[{"type":"text","text":"💬","size":"lg","weight":"regular","color":"#C4835A","wrap":false,"flex":1},{"type":"text","text":"@fez86488989","size":"md","weight":"bold","color":"#FFFFFF","wrap":true,"margin":"none","flex":7}],"spacing":"sm","margin":"none"},{"type":"separator","margin":"lg","color":"#3A465C"},{"type":"box","layout":"horizontal","contents":[{"type":"text","text":"✉️","size":"lg","weight":"regular","color":"#C4835A","wrap":false,"flex":1},{"type":"text","text":"tc.glass555@gmail.com","size":"md","weight":"regular","color":"#FFFFFF","wrap":true,"margin":"none","flex":7}],"spacing":"sm","margin":"none"},{"type":"separator","margin":"lg","color":"#3A465C"},{"type":"box","layout":"horizontal","contents":[{"type":"text","text":"📍","size":"lg","weight":"regular","color":"#C4835A","wrap":false,"flex":1},{"type":"text","text":"新北市中和區連城路518巷8號（中和高中旁巷）","size":"md","weight":"regular","color":"#FFFFFF","wrap":true,"margin":"none","flex":7}],"spacing":"sm","margin":"none"},{"type":"separator","margin":"lg","color":"#3A465C"},{"type":"box","layout":"horizontal","contents":[{"type":"text","text":"⏰","size":"lg","weight":"regular","color":"#C4835A","wrap":false,"flex":1},{"type":"text","text":"週一～五 08:00-17:00","size":"md","weight":"regular","color":"#FFFFFF","wrap":true,"margin":"none","flex":7}],"spacing":"sm","margin":"none"},{"type":"separator","margin":"lg","color":"#3A465C"},{"type":"box","layout":"horizontal","contents":[{"type":"text","text":"🏢","size":"lg","weight":"regular","color":"#C4835A","wrap":false,"flex":1},{"type":"text","text":"統編 90746796","size":"md","weight":"regular","color":"#FFFFFF","wrap":true,"margin":"none","flex":7}],"spacing":"sm","margin":"none"}],"spacing":"none","margin":"md","paddingAll":"14px","backgroundColor":"#253043","cornerRadius":"20px"},{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-map-v2.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"導航到門市","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#CD9774","endColor":"#996646"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#D3A385","action":{"type":"uri","label":"導航到門市","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=map&u=https%3A%2F%2Fwww.google.com%2Fmaps%2Fsearch%2F%3Fapi%3D1%26query%3D%25E5%258F%258B%25E6%25B3%25B0%25E4%25BA%25AC%25E7%258E%25BB%25E7%2592%2583%25E5%25B7%25A5%25E7%25A8%258B%2520%25E6%2596%25B0%25E5%258C%2597%25E5%25B8%2582%25E4%25B8%25AD%25E5%2592%258C%25E5%258D%2580%25E9%2580%25A3%25E5%259F%258E%25E8%25B7%25AF518%25E5%25B7%25B78%25E8%2599%259F"}}],"spacing":"none","margin":"md"}],"spacing":"lg","paddingAll":"16px","backgroundColor":"#F5F1E8"},"footer":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"6 / 6","size":"xxs","weight":"regular","color":"#6B7280","wrap":false,"margin":"none","align":"center"},{"type":"box","layout":"vertical","contents":[{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-ig-v3.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"IG 作品","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"IG 作品","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=ig&u=https%3A%2F%2Fwww.instagram.com%2Ftc_fez_glass_team%2F"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-line-v5.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"LINE","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#CD9774","endColor":"#996646"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#D3A385","action":{"type":"uri","label":"LINE","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=line&u=https%3A%2F%2Fline.me%2Fti%2Fp%2F%40fez86488989"}},{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-web-v6.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"官方網站","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"官方網站","uri":"https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=web&u=https%3A%2F%2Fwww.fezglass.com"}}],"spacing":"sm"},{"type":"box","layout":"horizontal","contents":[{"type":"box","layout":"vertical","contents":[{"type":"image","url":"https://benson.cardtaiwan.com/img/icon-share-w1.png","size":"20px","aspectRatio":"1:1","aspectMode":"cover","flex":0},{"type":"text","text":"分享名片","size":"xxs","weight":"bold","color":"#FFFFFF","wrap":true,"align":"center"}],"spacing":"xs","paddingAll":"10px","background":{"type":"linearGradient","angle":"90deg","startColor":"#485161","endColor":"#1D2534"},"cornerRadius":"100px","flex":1,"borderWidth":"1px","borderColor":"#5E6674","action":{"type":"uri","label":"分享名片","uri":"https://liff.line.me/2011946176-OWaDN0zD?share=1&c=tc-fez-glass&src=https%3A%2F%2Fbenson.cardtaiwan.com%2Fflex-cards.json&v=2026-12-04-01"}}],"spacing":"sm"}],"spacing":"sm"}],"spacing":"sm","paddingAll":"10px"}}]}};
@@ -2272,5 +2309,120 @@ bindRail();
 })();
 </script>
 <!--HEROVIDEO_END-->
+<!-- 加到主畫面：教學／提示面板（iPhone Safari、LINE 內建瀏覽器、無安裝視窗的 Android 共用） -->
+<div id="a2hsSheet" hidden role="dialog" aria-modal="true" aria-labelledby="a2hsTitle">
+  <div class="sheet">
+    <h2 id="a2hsTitle"></h2>
+    <p class="sub" id="a2hsSub"></p>
+    <ol id="a2hsSteps"></ol>
+    <p class="arrow" id="a2hsArrow" hidden></p>
+    <button class="close" type="button" id="a2hsClose">我知道了</button>
+  </div>
+</div>
+<script>
+/* ── 加到主畫面 ──
+   1. 已從主畫面開啟（standalone）→ 整顆按鈕隱藏
+   2. LINE 內建瀏覽器 → 先改用外部瀏覽器開啟（網址加 openExternalBrowser=1），並提示下一步
+   3. Android Chrome → beforeinstallprompt，按下去跳系統安裝視窗；沒有安裝事件時退回選單教學
+   4. iPhone／iPad → 圖示教學（分享 → 加入主畫面），不使用蘋果商標
+   全部包在 try 裡：JS 出錯＝按鈕維持隱藏，不影響名片其他功能。 */
+(function(){
+  try{
+    var btn = document.getElementById('a2hsBtn');
+    if(!btn) return;
+    var ua = navigator.userAgent || '';
+    var isLine = /\bLine\//i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ||
+                     (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) ||
+                     window.navigator.standalone === true;
+    if(standalone) return;                    // 已經在主畫面開啟：不顯示
+    if(!isIOS && !isAndroid) return;          // 桌機不需要
+
+    var label = document.getElementById('a2hsLabel');
+    var sheet = document.getElementById('a2hsSheet');
+    var ttl = document.getElementById('a2hsTitle');
+    var sub = document.getElementById('a2hsSub');
+    var steps = document.getElementById('a2hsSteps');
+    var arrow = document.getElementById('a2hsArrow');
+    var deferred = null;
+
+    var SVG = {
+      share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-4 4 4"/><path d="M7 10.5H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1"/></svg>',
+      plus:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+      dots:  '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+      globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      down:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg>'
+    };
+    function show(title, subText, list, arrowHtml){
+      ttl.textContent = title;
+      sub.textContent = subText;
+      steps.innerHTML = list.map(function(s,i){
+        return '<li><span class="ic">' + s[0] + '</span><span>' + (i+1) + '. ' + s[1] + '</span></li>';
+      }).join('');
+      if(arrowHtml){ arrow.innerHTML = arrowHtml; arrow.hidden = false; } else { arrow.hidden = true; }
+      sheet.hidden = false;
+    }
+    function hideSheet(){ sheet.hidden = true; }
+    document.getElementById('a2hsClose').addEventListener('click', hideSheet);
+    sheet.addEventListener('click', function(e){ if(e.target === sheet) hideSheet(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideSheet(); });
+
+    if(isLine){
+      label.textContent = '用瀏覽器開啟';
+      btn.hidden = false;
+      btn.addEventListener('click', function(){
+        /* 只保留網址本身，不帶 share=1 / liff.state 之類的暫時參數 */
+        var ext = location.origin + location.pathname + '?openExternalBrowser=1';
+        show('先用手機瀏覽器開啟', 'LINE 裡面無法直接加到主畫面。名片即將自動跳到外部瀏覽器，開好之後：',
+          [[SVG.globe, '名片在 ' + (isIOS ? 'Safari' : 'Chrome') + ' 開啟後，再按一次 <b>加到主畫面</b>'],
+           [SVG.check, '依畫面說明完成，桌面就會出現名片圖示']], null);
+        setTimeout(function(){ location.href = ext; }, 1200);   // 讓使用者先看到提示再跳轉
+      });
+      return;
+    }
+
+    if(isIOS){
+      btn.hidden = false;
+      btn.addEventListener('click', function(){
+        show('加到主畫面', '三個步驟，之後像 App 一樣一點就開',
+          [[SVG.share, '點瀏覽器下方（或上方）的 <b>分享</b> 圖示'],
+           [SVG.plus,  '往下滑，找到並點 <b>加入主畫面</b>'],
+           [SVG.check, '按右上角 <b>新增</b>，完成']],
+          '分享圖示在瀏覽器工具列' + SVG.down);
+      });
+      return;
+    }
+
+    /* Android */
+    btn.hidden = false;
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();          // 攔下來，等使用者按按鈕才跳出系統視窗
+      deferred = e;
+    });
+    window.addEventListener('appinstalled', function(){ deferred = null; btn.hidden = true; hideSheet(); });
+    btn.addEventListener('click', function(){
+      if(deferred){
+        var d = deferred; deferred = null;
+        d.prompt();
+        if(d.userChoice) d.userChoice.then(function(c){ if(c && c.outcome === 'accepted') btn.hidden = true; });
+        return;
+      }
+      /* 沒有安裝事件（已安裝過、Samsung/其他瀏覽器、條件未滿足）→ 選單教學 */
+      show('加到主畫面', '請從瀏覽器選單加入',
+        [[SVG.dots,  '點瀏覽器右上角的 <b>選單 ⋮</b>'],
+         [SVG.plus,  '選 <b>加到主畫面</b>（或「安裝應用程式」）'],
+         [SVG.check, '按 <b>新增／安裝</b>，完成']], null);
+    });
+
+    /* 只在 Android 註冊最小 service worker（Chrome 判定可安裝用），LINE／iOS 不需要 */
+    if('serviceWorker' in navigator && location.protocol === 'https:'){
+      navigator.serviceWorker.register('/sw.js').catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

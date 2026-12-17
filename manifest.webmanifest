@@ -1,0 +1,17 @@
+{
+  "name": "李柏融 Benson Lee｜友泰京玻璃工程",
+  "short_name": "友泰京名片",
+  "description": "友泰京玻璃工程 執行長 李柏融 Benson Lee 的電子名片",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "zh-Hant",
+  "background_color": "#253043",
+  "theme_color": "#253043",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
