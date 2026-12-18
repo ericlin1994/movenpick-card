@@ -233,16 +233,51 @@
           "paddingAll": "10px"
         },
         "hero": {
-          "type": "image",
-          "url": "https://benson.cardtaiwan.com/img/card1-v7.jpg",
-          "size": "full",
-          "aspectRatio": "3:4",
-          "aspectMode": "cover",
-          "action": {
-            "type": "uri",
-            "label": "開啟名片",
-            "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"
-          }
+          "type": "box",
+          "layout": "vertical",
+          "paddingAll": "0px",
+          "contents": [
+            {
+              "type": "image",
+              "url": "https://benson.cardtaiwan.com/img/card1-v7.jpg",
+              "size": "full",
+              "aspectRatio": "3:4",
+              "aspectMode": "cover",
+              "action": {
+                "type": "uri",
+                "label": "開啟名片",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"
+              }
+            },
+            {
+              "type": "box",
+              "layout": "vertical",
+              "position": "absolute",
+              "offsetBottom": "10px",
+              "offsetEnd": "10px",
+              "paddingTop": "3px",
+              "paddingBottom": "3px",
+              "paddingStart": "8px",
+              "paddingEnd": "8px",
+              "backgroundColor": "#253043B3",
+              "cornerRadius": "12px",
+              "action": {
+                "type": "uri",
+                "label": "開啟名片",
+                "uri": "https://liff.line.me/2011946176-OWaDN0zD?t=1&c=tc-fez-glass&to=page&u=https%3A%2F%2Fbenson.cardtaiwan.com%2F"
+              },
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "點擊看完整名片",
+                  "size": "xxs",
+                  "color": "#FFFFFF",
+                  "wrap": false,
+                  "align": "center"
+                }
+              ]
+            }
+          ]
         }
       },
       {
